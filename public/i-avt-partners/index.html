@@ -942,8 +942,12 @@ $('cmIn').addEventListener('input',cm); cm();
    var view=document.body.dataset.view==='site'?'end-user view':'distributor view';
    try{
     emailjs.init({publicKey:'Tp5pR-urcQZcGaxfT'});
-    emailjs.send('service_bovji67','template_r96cg06',{
+    emailjs.send('service_bovji67','template_oi40bct',{
      name:'i-AVT-N partner briefing',
+     company:who||'Untagged link',
+     location:loc,
+     view:view.replace(' view',''),
+     link:location.href,
      email:'noreply@brconsultantsuk.com',
      message:(who?who:'Untagged link (no company)')+' opened the i-AVT-N partner briefing. Location: '+loc+'. Opened in the '+view+'. Link: '+location.href,
      access_time:new Date().toLocaleString('en-GB',{dateStyle:'full',timeStyle:'long',timeZone:'Europe/London'}),
