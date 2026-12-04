@@ -283,20 +283,32 @@ footer ol{margin:6px 0 10px;padding-left:18px}
 .top a.lg{display:inline-flex;align-items:center;border-radius:3px;transition:opacity .15s}.top a.lg:hover{opacity:.75}.top a.lg:focus-visible{outline:2px solid #0077B6;outline-offset:3px}
 
 .sht{display:none}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+/* phones, portrait and landscape: larger text, full-width paragraphs */
+@media (max-width:600px), (max-height:500px) and (orientation:landscape){
+ body{font-size:18px}
+ .lead{font-size:19px;max-width:none}
+ .quote,.split>div{max-width:none}
+ p{font-size:17px;max-width:none}
+ .note{font-size:15.5px}
+ .tile p,.lev p,.sup p,.pos p{font-size:17px}
+ .acc summary{font-size:18px}
+ .acc details div,details div{font-size:17px;max-width:none}
+ details summary{font-size:16px}
+ .qs li{font-size:17px}
+ .big3 span{font-size:16.5px}
+ .stats span{font-size:15.5px}
+ .fld label{font-size:16px;flex-wrap:wrap}
+ .fld label span{min-width:0}
+ .stack td::before{font-size:15px}
+ table{font-size:16px}
+}
+/* phones in portrait: comparison tables stay as tables */
 @media(max-width:600px){
- body{font-size:17px}
- .lead{font-size:18px}
- .note{font-size:14.5px}
- p{font-size:16px}
- .tile p,.lev p,.sup p,.pos p,.sup p{font-size:16px}
- .big3 span{font-size:15.5px}
- .stats span{font-size:14.5px}
- .stack td::before{font-size:14px}
- table{font-size:15px}
- .cmp{width:100%;font-size:14px}
+ .cmp{width:100%;font-size:15px}
  .cmp th,.cmp td{padding:9px 5px;vertical-align:top;word-break:normal;overflow-wrap:normal;hyphens:manual}
  .cmp th:first-child,.cmp td:first-child{width:27%;font-weight:600;padding-left:0}
- .cmp thead th{font-size:13.5px;line-height:1.25}
+ .cmp thead th{font-size:14px;line-height:1.25}
  .lgt{display:none}.sht{display:inline}
 }
 </style>
