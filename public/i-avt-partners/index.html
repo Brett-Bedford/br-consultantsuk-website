@@ -281,6 +281,24 @@ footer ol{margin:6px 0 10px;padding-left:18px}
 .cm-num{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);margin-top:6px}
 .cm-num:focus{outline:2px solid var(--blue);outline-offset:1px}
 .top a.lg{display:inline-flex;align-items:center;border-radius:3px;transition:opacity .15s}.top a.lg:hover{opacity:.75}.top a.lg:focus-visible{outline:2px solid #0077B6;outline-offset:3px}
+
+.sht{display:none}
+@media(max-width:600px){
+ body{font-size:17px}
+ .lead{font-size:18px}
+ .note{font-size:14.5px}
+ p{font-size:16px}
+ .tile p,.lev p,.sup p,.pos p,.sup p{font-size:16px}
+ .big3 span{font-size:15.5px}
+ .stats span{font-size:14.5px}
+ .stack td::before{font-size:14px}
+ table{font-size:15px}
+ .cmp{width:100%;font-size:14px}
+ .cmp th,.cmp td{padding:9px 5px;vertical-align:top;word-break:normal;overflow-wrap:normal;hyphens:manual}
+ .cmp th:first-child,.cmp td:first-child{width:27%;font-weight:600;padding-left:0}
+ .cmp thead th{font-size:13.5px;line-height:1.25}
+ .lgt{display:none}.sht{display:inline}
+}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -567,8 +585,8 @@ footer ol{margin:6px 0 10px;padding-left:18px}
   <h2>Where it sits in the market</h2>
   <p class="lead">Indicators and test points look similar on a door. Only an AVT proves dead automatically. Keep price comparisons within the AVT class.</p>
   <div style="overflow-x:auto;margin-top:24px">
-  <table class="stack">
-   <thead><tr><th></th><th>Voltage indicator</th><th>Voltage test point</th><th class="us">Absence of Voltage Tester</th></tr></thead>
+  <table class="cmp">
+   <thead><tr><th></th><th><span class="lgt">Voltage indicator</span><span class="sht">Indicator</span></th><th><span class="lgt">Voltage test point</span><span class="sht">Test point</span></th><th class="us"><span class="lgt">Absence of Voltage Tester</span><span class="sht">AVT</span></th></tr></thead>
    <tbody>
     <tr><td>Shows voltage present</td><td class="yes">Yes</td><td>With a meter</td><td class="us yes">Yes</td></tr>
     <tr><td>Proves voltage absent</td><td>No</td><td>Manual, with a meter</td><td class="us yes">Automatic, green result</td></tr>
@@ -585,7 +603,7 @@ footer ol{margin:6px 0 10px;padding-left:18px}
   </div>
   <h3 style="margin-top:44px">The tested-AVT competitors</h3>
   <div style="overflow-x:auto">
-  <table class="stack">
+  <table class="cmp">
    <thead><tr><th></th><th class="us">I-Gard i-AVT-N</th><th>Panduit VeriSafe</th><th>Grace ChekSafe</th></tr></thead>
    <tbody>
     <tr><td>Market position</td><td class="us">Available now via Crompton Controls</td><td>Established since 2017</td><td>New; Grace's ChekVolt is a test point</td></tr>
@@ -656,7 +674,7 @@ footer ol{margin:6px 0 10px;padding-left:18px}
   <div class="cm-warn" id="cmWarn" aria-live="polite"></div>
   <div class="cm-out">
    <div style="overflow-x:auto">
-    <table class="stack">
+    <table class="cmp">
      <thead><tr><th></th><th class="us">i-AVT-N</th><th class="us">i-AVT-N Plus</th></tr></thead>
      <tbody id="cmTbl"></tbody>
     </table>
