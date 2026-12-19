@@ -45,6 +45,7 @@ export const PropertyEnquiryForm = () => {
         },
         body: JSON.stringify({
           formType: 'property',
+          enquiryType: 'property',
           name: formData.name,
           email: formData.email,
           phone: formData.phone,

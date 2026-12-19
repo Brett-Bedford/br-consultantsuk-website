@@ -1,12 +1,16 @@
 import {
+  brandedEmailHtml,
   isValidEmail,
   json,
+  mailtoValue,
   methodNotAllowed,
+  multilineValue,
   readJson,
-  rowsToHtml,
   rowsToText,
   sendResendEmail,
+  textValue,
   trimString,
+  ukTimestamp,
 } from '../server/email.js';
 
 function honeypotFilled(body) {
@@ -73,16 +77,39 @@ function validateProperty(body) {
 }
 
 function buildEmail(data) {
+  const submittedAt = ukTimestamp();
+  const replyNote = `You can reply directly to this email to respond to ${data.name}.`;
+
   if (data.formType === 'property') {
-    const rows = [
+    const htmlRows = [
+      ['Name', textValue(data.name)],
+      ['Email', mailtoValue(data.email)],
+      ['Phone', textValue(data.phone)],
+      ['Property / location', textValue(data.area)],
+      ['Room type', textValue(data.roomType)],
+      ['Preferred start date', textValue(data.startDate || 'Not specified')],
+      ['Tenancy duration', textValue(data.duration || 'Not specified')],
+      ['Message', multilineValue(data.comments || 'None')],
+      ['GDPR consent', textValue('Yes — agreed to data storage and processing')],
+      [
+        'Future contact consent',
+        textValue(
+          data.contactConsent
+            ? 'Yes — agreed to be contacted about future availability'
+            : 'No'
+        ),
+      ],
+      ['Submitted', textValue(submittedAt)],
+    ];
+    const textRows = [
       ['Name', data.name],
       ['Email', data.email],
       ['Phone', data.phone],
-      ['Desired location', data.area],
+      ['Property / location', data.area],
       ['Room type', data.roomType],
       ['Preferred start date', data.startDate || 'Not specified'],
       ['Tenancy duration', data.duration || 'Not specified'],
-      ['Additional comments', data.comments || 'None'],
+      ['Message', data.comments || 'None'],
       ['GDPR consent', 'Yes — agreed to data storage and processing'],
       [
         'Future contact consent',
@@ -90,24 +117,51 @@ function buildEmail(data) {
           ? 'Yes — agreed to be contacted about future availability'
           : 'No',
       ],
+      ['Submitted', submittedAt],
     ];
+    const headline = `Property enquiry from ${data.name}`;
     return {
       subject: `New Property Enquiry from ${data.name}`,
-      html: `<h2>New property enquiry</h2><table>${rowsToHtml(rows)}</table>`,
-      text: `New property enquiry\n\n${rowsToText(rows)}`,
+      html: brandedEmailHtml({
+        title: headline,
+        preheader: `${data.name} sent a property enquiry for ${data.area}.`,
+        kicker: 'BRCONSULTANTSUK.COM · PROPERTY ENQUIRY',
+        headline,
+        subtitle: data.area,
+        rows: htmlRows,
+        notes: [replyNote],
+      }),
+      text: `${headline}\n\n${rowsToText(textRows)}\n\n${replyNote}`,
     };
   }
 
-  const rows = [
+  const htmlRows = [
+    ['Name', textValue(data.name)],
+    ['Email', mailtoValue(data.email)],
+    ['Company', textValue(data.company || 'Not provided')],
+    ['Message', multilineValue(data.message)],
+    ['Submitted', textValue(submittedAt)],
+  ];
+  const textRows = [
     ['Name', data.name],
     ['Email', data.email],
     ['Company', data.company || 'Not provided'],
     ['Message', data.message],
+    ['Submitted', submittedAt],
   ];
+  const headline = `New enquiry from ${data.name}`;
   return {
     subject: `New Contact Form Submission from ${data.name}`,
-    html: `<h2>New contact form submission</h2><table>${rowsToHtml(rows)}</table>`,
-    text: `New contact form submission\n\n${rowsToText(rows)}`,
+    html: brandedEmailHtml({
+      title: headline,
+      preheader: `${data.name} sent a new website enquiry.`,
+      kicker: 'BRCONSULTANTSUK.COM · NEW ENQUIRY',
+      headline,
+      subtitle: data.company || data.email,
+      rows: htmlRows,
+      notes: [replyNote],
+    }),
+    text: `${headline}\n\n${rowsToText(textRows)}\n\n${replyNote}`,
   };
 }
 
@@ -125,15 +179,24 @@ export async function POST(request) {
     return json({ success: true });
   }
 
-  const formType = body.formType === 'property' ? 'property' : 'contact';
+  const isPropertyEnquiry =
+    body.formType === 'property' || body.enquiryType === 'property';
+  const formType = isPropertyEnquiry ? 'property' : 'contact';
   const data = formType === 'property' ? validateProperty(body) : validateContact(body);
   if (data.error) {
     return json({ success: false, error: data.error }, 400);
   }
 
-  const to = process.env.CONTACT_TO_EMAIL;
+  const to =
+    formType === 'property'
+      ? process.env.PROPERTY_TO_EMAIL || process.env.CONTACT_TO_EMAIL
+      : process.env.CONTACT_TO_EMAIL;
   if (!to) {
-    console.error('CONTACT_TO_EMAIL is not configured');
+    console.error(
+      formType === 'property'
+        ? 'PROPERTY_TO_EMAIL and CONTACT_TO_EMAIL are not configured'
+        : 'CONTACT_TO_EMAIL is not configured'
+    );
     return json({ success: false, error: 'Unable to send message.' }, 500);
   }
 
