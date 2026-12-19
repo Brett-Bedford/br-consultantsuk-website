@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 export const PropertyEnquiryForm = () => {
   const [formData, setFormData] = useState({
@@ -15,6 +15,7 @@ export const PropertyEnquiryForm = () => {
   const [contactConsent, setContactConsent] = useState(false);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormData({
@@ -36,32 +37,31 @@ export const PropertyEnquiryForm = () => {
     setErrorMessage('');
 
     try {
-      const response = await fetch('https://api.web3forms.com/submit', {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
-          access_key: 'YOUR_WEB3FORMS_ACCESS_KEY_HERE',
-          subject: `New Property Enquiry from ${formData.name}`,
-          from_name: formData.name,
+          formType: 'property',
+          name: formData.name,
           email: formData.email,
           phone: formData.phone,
-          desired_location: formData.area,
-          room_type: formData.roomType,
-          preferred_start_date: formData.startDate || 'Not specified',
-          tenancy_duration: formData.duration || 'Not specified',
-          additional_comments: formData.comments || 'None',
-          gdpr_consent: 'Yes — agreed to data storage and processing',
-          future_contact_consent: contactConsent ? 'Yes — agreed to be contacted about future availability' : 'No',
-          to_email: 'properties@brconsultantsuk.com'
+          area: formData.area,
+          roomType: formData.roomType,
+          startDate: formData.startDate,
+          duration: formData.duration,
+          comments: formData.comments,
+          gdprConsent,
+          contactConsent,
+          website: honeypotRef.current?.value || ''
         })
       });
 
       const result = await response.json();
 
-      if (result.success) {
+      if (response.ok && result.success) {
         setStatus('success');
         setFormData({
           name: '',
@@ -75,6 +75,7 @@ export const PropertyEnquiryForm = () => {
         });
         setGdprConsent(false);
         setContactConsent(false);
+        if (honeypotRef.current) honeypotRef.current.value = '';
         setTimeout(() => setStatus('idle'), 8000);
       } else {
         setStatus('error');
@@ -99,6 +100,21 @@ export const PropertyEnquiryForm = () => {
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+        <div
+          aria-hidden="true"
+          style={{ position: 'absolute', left: '-10000px', top: 'auto', width: 1, height: 1, overflow: 'hidden' }}
+        >
+          <label>
+            Website
+            <input
+              ref={honeypotRef}
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </label>
+        </div>
         {/* Contact Details */}
         <div>
           <label className={labelClass}>Full Name *</label>
