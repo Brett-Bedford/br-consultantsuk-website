@@ -42,6 +42,7 @@ export const ContactForm = ({ accent = 'gold' }: ContactFormProps) => {
         },
         body: JSON.stringify({
           formType: 'contact',
+          enquiryType: 'contact',
           name: formData.name,
           email: formData.email,
           company: formData.company,
