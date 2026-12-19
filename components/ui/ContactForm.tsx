@@ -1,11 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 interface ContactFormProps {
   accent?: 'gold' | 'teal';
-  toEmail?: string;
 }
 
-export const ContactForm = ({ accent = 'gold', toEmail = 'info@brconsultantsuk.com' }: ContactFormProps) => {
+export const ContactForm = ({ accent = 'gold' }: ContactFormProps) => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -14,6 +13,7 @@ export const ContactForm = ({ accent = 'gold', toEmail = 'info@brconsultantsuk.c
   });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const honeypotRef = useRef<HTMLInputElement>(null);
 
   const borderClass = accent === 'teal' ? 'border-teal/20' : 'border-gold/20';
   const focusClass = accent === 'teal' ? 'focus:border-teal' : 'focus:border-gold';
@@ -34,28 +34,25 @@ export const ContactForm = ({ accent = 'gold', toEmail = 'info@brconsultantsuk.c
     setErrorMessage('');
 
     try {
-      // Using Web3Forms - Free email service
-      // Get your access key from https://web3forms.com
-      const response = await fetch('https://api.web3forms.com/submit', {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json'
         },
         body: JSON.stringify({
-          access_key: 'YOUR_WEB3FORMS_ACCESS_KEY_HERE', // Replace with your key
-          subject: `New Contact Form Submission from ${formData.name}`,
-          from_name: formData.name,
+          formType: 'contact',
+          name: formData.name,
           email: formData.email,
-          company: formData.company || 'Not provided',
+          company: formData.company,
           message: formData.message,
-          to_email: toEmail
+          website: honeypotRef.current?.value || ''
         })
       });
 
       const result = await response.json();
 
-      if (result.success) {
+      if (response.ok && result.success) {
         setStatus('success');
         setFormData({
           name: '',
@@ -63,6 +60,7 @@ export const ContactForm = ({ accent = 'gold', toEmail = 'info@brconsultantsuk.c
           company: '',
           message: ''
         });
+        if (honeypotRef.current) honeypotRef.current.value = '';
         // Reset success message after 5 seconds
         setTimeout(() => setStatus('idle'), 5000);
       } else {
@@ -78,6 +76,21 @@ export const ContactForm = ({ accent = 'gold', toEmail = 'info@brconsultantsuk.c
   return (
     <div className={`contact-form bg-charcoal-light p-4 sm:p-6 md:p-8 rounded-lg border ${borderClass}`}>
       <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+        <div
+          aria-hidden="true"
+          style={{ position: 'absolute', left: '-10000px', top: 'auto', width: 1, height: 1, overflow: 'hidden' }}
+        >
+          <label>
+            Website
+            <input
+              ref={honeypotRef}
+              type="text"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+            />
+          </label>
+        </div>
         <div>
           <label className="block text-silver mb-2 font-medium text-sm sm:text-base">Name *</label>
           <input 
